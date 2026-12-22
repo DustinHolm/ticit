@@ -24,5 +24,59 @@ pub fn weekly_summary(
         day = day.next_day().ok_or("added to MAX day")?;
     }
 
+    if day.weekday() == Sunday {
+        let mut entries = read_all_for_day(day)?;
+        total_work_in_week += total_work(&mut entries);
+    }
+
     Ok(total_work_in_week)
+}
+
+#[cfg(test)]
+mod test {
+    use time::{
+        macros::{date, offset, time},
+        Month::December,
+    };
+
+    use super::*;
+    use crate::entry::EntryType;
+
+    fn for_day(day: Date) -> Result<Vec<ExistingEntry>, String> {
+        Ok(vec![
+            ExistingEntry {
+                id: 0,
+                name: None,
+                description: None,
+                time: day.with_time(time!(8:00)).assume_offset(offset!(UTC)),
+                entry_type: EntryType::Work,
+            },
+            ExistingEntry {
+                id: 1,
+                name: None,
+                description: None,
+                time: day.with_time(time!(9:00)).assume_offset(offset!(UTC)),
+                entry_type: EntryType::Break,
+            },
+        ])
+    }
+
+    #[test]
+    fn sums_all_days() {
+        let result = weekly_summary(for_day, date!(2000 - 12 - 11));
+
+        assert_eq!(result, Ok(Duration::hours(7)))
+    }
+
+    #[test]
+    fn sums_all_days_regardless_of_start() {
+        for day in 1..=31u8 {
+            let result = weekly_summary(
+                for_day,
+                Date::from_calendar_date(2000, December, day).unwrap(),
+            );
+
+            assert_eq!(result, Ok(Duration::hours(7)))
+        }
+    }
 }
