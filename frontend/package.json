@@ -8,7 +8,6 @@
         "test:watch": "vitest watch --coverage",
         "check:lint": "biome lint && npm run util:prettier -- -c && tsc && svelte-check",
         "check:fix": "biome lint --write && npm run util:prettier -- -w",
-        "util:eslint": "eslint --no-error-on-unmatched-pattern ./src ./tests ./*.ts ./*.js",
         "util:prettier": "prettier --no-error-on-unmatched-pattern ./src ./tests ./*.ts ./*.js"
     },
     "dependencies": {

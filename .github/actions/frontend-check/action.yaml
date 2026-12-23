@@ -4,11 +4,11 @@ runs:
   using: "composite"
   steps:
     - name: lint
-      run: npm run check:lint
+      run: pnpm run check:lint
       working-directory: frontend
       shell: bash
 
     - name: test
-      run: npm run test:all
+      run: pnpm run test:all
       working-directory: frontend
       shell: bash
