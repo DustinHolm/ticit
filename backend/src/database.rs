@@ -5,7 +5,7 @@ use bincode::{
     serde::{decode_from_slice, encode_to_vec},
 };
 use sled::{open, Db};
-use time::{format_description::parse, Date};
+use time::{format_description::parse_borrowed, Date};
 
 use crate::entry::{Entry, ExistingEntry, NewEntry};
 
@@ -44,7 +44,7 @@ impl Database {
         self.open(path)?;
         let lock = self.db.lock().map_err(|err| err.to_string())?;
         let db = lock.as_ref().ok_or("Db should be initialized")?;
-        let format = parse("[year]-[month]-[day]").map_err(|err| err.to_string())?;
+        let format = parse_borrowed::<3>("[year]-[month]-[day]").map_err(|err| err.to_string())?;
         let prefix = day.format(&format).map_err(|err| err.to_string())?;
 
         let mut result = db

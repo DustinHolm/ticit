@@ -40,14 +40,6 @@ pub fn take_break(time: OffsetDateTime, app: AppHandle, db: State<Database>) -> 
 }
 
 #[tauri::command]
-pub fn end_day(time: OffsetDateTime, app: AppHandle, db: State<Database>) -> Result<(), String> {
-    let path = get_path(&app)?;
-    let entry = NewEntry::new_end_of_day(&time);
-
-    db.create(&path, entry)
-}
-
-#[tauri::command]
 pub fn all_entries_for_day(
     day: Date,
     app: AppHandle,

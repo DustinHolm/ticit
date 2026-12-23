@@ -27,7 +27,7 @@
 </script>
 
 <button onclick={onClick} {disabled} class={size} title={label}>
-    <svg class:disabled viewBox={"0 0 64 64"} height={sizes[size]} width={sizes[size]} fill={color}>
+    <svg class={{disabled}} viewBox={"0 0 64 64"} height={sizes[size]} width={sizes[size]} fill={color}>
         {@render children?.()}
     </svg>
 </button>

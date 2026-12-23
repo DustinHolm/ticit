@@ -38,9 +38,6 @@ export const invokeDeleteExistingEntry = (entry: ExistingEntry, date: Date): Pro
 export const invokePutBreak = (date: Date, time: Date): Promise<void> =>
     invoke("take_break", { time: dateTimeAsString(dateWithTime(date, time)) });
 
-export const invokePutEndOfDay = (date: Date, time: Date): Promise<void> =>
-    invoke("end_day", { time: dateTimeAsString(dateWithTime(date, time)) });
-
 const formatExistingEntry = (entry: ExistingEntry, date: Date): TauriExistingEntry => {
     return {
         id: entry.id,

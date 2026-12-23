@@ -35,7 +35,7 @@
 </script>
 
 <div
-    class:grow
+    class={{grow}}
     style:flex-direction={direction}
     style:justify-content={justifyContent}
     style:align-items={alignItems}

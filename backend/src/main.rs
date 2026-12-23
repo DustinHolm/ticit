@@ -8,8 +8,8 @@ use tauri::{generate_context, generate_handler, Builder};
 use ticit::database;
 
 use crate::commands::{
-    all_entries_for_day, completions, delete_entry, durations_for_day, edit_entry, end_day,
-    new_entry, simple_time_for_day, take_break, total_work_in_week,
+    all_entries_for_day, completions, delete_entry, durations_for_day, edit_entry, new_entry,
+    simple_time_for_day, take_break, total_work_in_week,
 };
 
 pub mod commands;
@@ -24,7 +24,6 @@ fn main() {
             edit_entry,
             delete_entry,
             take_break,
-            end_day,
             all_entries_for_day,
             durations_for_day,
             simple_time_for_day,

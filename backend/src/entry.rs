@@ -1,5 +1,5 @@
 use serde::{Deserialize, Serialize};
-use time::{format_description::parse, OffsetDateTime};
+use time::{format_description::parse_borrowed, OffsetDateTime};
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub(crate) enum EntryType {
@@ -81,7 +81,7 @@ pub(crate) trait Entry {
 
 impl Entry for NewEntry {
     fn iso_date(&self) -> Result<String, String> {
-        let format = parse("[year]-[month]-[day]").map_err(|err| err.to_string())?;
+        let format = parse_borrowed::<3>("[year]-[month]-[day]").map_err(|err| err.to_string())?;
 
         self.time
             .date()
@@ -92,7 +92,7 @@ impl Entry for NewEntry {
 
 impl Entry for ExistingEntry {
     fn iso_date(&self) -> Result<String, String> {
-        let format = parse("[year]-[month]-[day]").map_err(|err| err.to_string())?;
+        let format = parse_borrowed::<3>("[year]-[month]-[day]").map_err(|err| err.to_string())?;
 
         self.time
             .date()
