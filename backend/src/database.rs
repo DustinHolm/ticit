@@ -1,4 +1,4 @@
-use std::{cmp::Ordering, sync::Mutex};
+use std::cmp::Ordering;
 
 use bincode::{
     config,
@@ -11,21 +11,19 @@ use crate::entry::{Entry, ExistingEntry, NewEntry};
 
 pub struct Database {
     config: config::Configuration<config::LittleEndian, config::Fixint, config::NoLimit>,
-    db: Mutex<Option<Db>>,
+    db: Db,
 }
 
 impl Database {
-    pub fn new() -> Self {
-        Self {
+    pub fn new(path: &str) -> Result<Self, String> {
+        Ok(Self {
             config: config::legacy(),
-            db: Mutex::default(),
-        }
+            db: open(path).map_err(|err| err.to_string())?,
+        })
     }
 
-    pub fn create(&self, path: &str, entry: NewEntry) -> Result<(), String> {
-        self.open(path)?;
-        let lock = self.db.lock().map_err(|err| err.to_string())?;
-        let db = lock.as_ref().ok_or("Db should be initialized")?;
+    pub fn create(&self, entry: NewEntry) -> Result<(), String> {
+        let db = &self.db;
         let date = entry.iso_date()?;
         let generated_key = db.generate_id().map_err(|err| err.to_string())?;
         let key = format!("{date}:{generated_key}");
@@ -40,10 +38,8 @@ impl Database {
         Ok(())
     }
 
-    pub fn read_all_for_day(&self, path: &str, day: &Date) -> Result<Vec<ExistingEntry>, String> {
-        self.open(path)?;
-        let lock = self.db.lock().map_err(|err| err.to_string())?;
-        let db = lock.as_ref().ok_or("Db should be initialized")?;
+    pub fn read_all_for_day(&self, day: &Date) -> Result<Vec<ExistingEntry>, String> {
+        let db = &self.db;
         let format = parse_borrowed::<3>("[year]-[month]-[day]").map_err(|err| err.to_string())?;
         let prefix = day.format(&format).map_err(|err| err.to_string())?;
 
@@ -69,10 +65,8 @@ impl Database {
         Ok(result)
     }
 
-    pub fn update(&self, path: &str, entry: ExistingEntry) -> Result<(), String> {
-        self.open(path)?;
-        let lock = self.db.lock().map_err(|err| err.to_string())?;
-        let db = lock.as_ref().ok_or("Db should be initialized")?;
+    pub fn update(&self, entry: ExistingEntry) -> Result<(), String> {
+        let db = &self.db;
         let key = entry.get_db_key()?;
         let serialized_entry = encode_to_vec(&entry, self.config).map_err(|err| err.to_string())?;
         db.insert(key, serialized_entry)
@@ -81,21 +75,11 @@ impl Database {
         Ok(())
     }
 
-    pub fn delete(&self, path: &str, entry: ExistingEntry) -> Result<(), String> {
-        self.open(path)?;
-        let lock = self.db.lock().map_err(|err| err.to_string())?;
-        let db = lock.as_ref().ok_or("Db should be initialized")?;
+    pub fn delete(&self, entry: ExistingEntry) -> Result<(), String> {
+        let db = &self.db;
         let key = entry.get_db_key()?;
         db.remove(key).map_err(|err| err.to_string())?;
 
-        Ok(())
-    }
-
-    fn open(&self, path: &str) -> Result<(), String> {
-        let mut locked_db = self.db.lock().map_err(|err| err.to_string())?;
-        if locked_db.is_none() {
-            *locked_db = Some(open(path).map_err(|err| err.to_string())?)
-        }
         Ok(())
     }
 }

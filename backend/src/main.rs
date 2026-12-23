@@ -18,7 +18,17 @@ fn main() {
     Builder::default()
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_shell::init())
-        .manage(Database::new())
+        .setup(|app| {
+            use tauri::Manager;
+            let path = app
+                .path()
+                .app_data_dir()
+                .ok()
+                .and_then(|it| it.to_str().map(|s| s.to_string()))
+                .ok_or("No path given".to_string())?;
+            app.manage(Database::new(&path)?);
+            Ok(())
+        })
         .invoke_handler(generate_handler![
             new_entry,
             edit_entry,
