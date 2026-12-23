@@ -32,8 +32,9 @@ export const dateWithTime = (date: Date, time: Date) =>
 export const secondsAsDurationString = (seconds: number) => {
     const hours = secondsToHours(seconds);
     const minutes = secondsToMinutes(seconds) % 60;
+    const decimals = Math.trunc((minutes / 60) * 100)
 
-    return `${hours}h ${minutes}m`;
+    return `${hours}h ${minutes}m / ${hours},${decimals}h`;
 };
 
 export const getAllDaysOfWeek = (date: Date) => {
