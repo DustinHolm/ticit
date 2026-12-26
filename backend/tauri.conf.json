@@ -40,7 +40,8 @@
         "height": 600,
         "width": 600,
         "dragDropEnabled": false,
-        "useHttpsScheme": true
+        "useHttpsScheme": true,
+        "visible": false
       }
     ]
   }

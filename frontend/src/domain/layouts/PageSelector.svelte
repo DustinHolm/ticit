@@ -3,6 +3,7 @@
     import IconButton from "../../components/IconButton.svelte";
     import ArrowLeft from "../../components/icons/ArrowLeft.svelte";
     import ArrowRight from "../../components/icons/ArrowRight.svelte";
+    import Files from "../../components/icons/Files.svelte";
     import { date, nextDayPossible } from "../stores/date";
     import { dateAsString } from "../../util/time";
 
@@ -12,9 +13,10 @@
         previousPossible: boolean;
         onNext: () => void;
         nextPossible: boolean;
+        openSettings: () => void
     }
 
-    let { updateAvailable, onPrevious, previousPossible, onNext, nextPossible }: Props = $props();
+    let { updateAvailable, onPrevious, previousPossible, onNext, nextPossible, openSettings }: Props = $props();
 </script>
 
 <Flex padding="8px">
@@ -33,6 +35,10 @@
         </IconButton>
 
         <span id="date">{dateAsString($date)}</span>
+
+        <IconButton onClick={openSettings} label="Open Settings" size="small">
+            <Files />
+        </IconButton>
 
         <IconButton onClick={date.next} label="Next day" disabled={!$nextDayPossible} size="small">
             <ArrowRight />

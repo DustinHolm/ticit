@@ -13,7 +13,7 @@
         (await $workEntriesSummaries).map((entry) => [
             entry.name ? entry.name : "-",
             entry.description ? entry.description : "-",
-            secondsAsDurationString(entry.duration),
+            secondsAsDurationString(entry.duration, true),
         ]),
     );
 </script>

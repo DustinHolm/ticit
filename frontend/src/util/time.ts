@@ -29,12 +29,16 @@ export const dateTimeFromString = (date: string) =>
 export const dateWithTime = (date: Date, time: Date) =>
     setMinutes(setHours(date, getHours(time)), getMinutes(time));
 
-export const secondsAsDurationString = (seconds: number) => {
+export const secondsAsDurationString = (seconds: number, showDecimals: boolean) => {
     const hours = secondsToHours(seconds);
     const minutes = secondsToMinutes(seconds) % 60;
-    const decimals = Math.trunc((minutes / 60) * 100)
+    const decimals = Math.trunc((minutes / 60) * 100);
 
-    return `${hours}h ${minutes}m / ${hours},${decimals}h`;
+    if (showDecimals) {
+        return `${hours}h ${minutes}m / ${hours},${decimals}h`;
+    } else {
+        return `${hours}h ${minutes}m`;
+    }
 };
 
 export const getAllDaysOfWeek = (date: Date) => {

@@ -2,6 +2,7 @@ use tempfile::tempdir;
 use ticit::{
     database::Database,
     entry::{ExistingEntry, NewEntry},
+    settings::{Settings, SmoothingAlgorithm},
 };
 use time::{Date, Month, OffsetDateTime, Time};
 
@@ -112,6 +113,31 @@ fn entries_are_returned_in_chronological_order() {
     assert_eq!(
         db.read_all_for_day(&&date),
         Ok(vec![expected_1, expected_3, expected_0, expected_2])
+    );
+}
+
+#[test]
+fn if_nothing_is_saved_returns_default_settings() {
+    let (db, _) = generate_test_input();
+    let result = db.read_settings().unwrap();
+
+    assert_eq!(
+        result,
+        Settings::default()
+    );
+}
+
+#[test]
+fn can_save_settings() {
+    let (db, _) = generate_test_input();
+    let settings = Settings { default_mobile: true, smoothing: SmoothingAlgorithm::KeepAll };
+
+    db.update_settings(&settings).unwrap();
+    let result = db.read_settings().unwrap();
+
+    assert_eq!(
+        result,
+        settings
     );
 }
 

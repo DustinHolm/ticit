@@ -8,6 +8,7 @@ use sled::{open, Db};
 use time::{format_description::parse_borrowed, Date};
 
 use crate::entry::{Entry, ExistingEntry, NewEntry};
+use crate::settings::Settings;
 
 pub struct Database {
     config: config::Configuration<config::LittleEndian, config::Fixint, config::NoLimit>,
@@ -79,6 +80,28 @@ impl Database {
         let db = &self.db;
         let key = entry.get_db_key()?;
         db.remove(key).map_err(|err| err.to_string())?;
+
+        Ok(())
+    }
+
+    pub fn read_settings(&self) -> Result<Settings, String> {
+        let db = &self.db;
+        let key = Settings::db_key();
+        let entry = db.get(key).map_err(|err| err.to_string())?.map(|res|
+            decode_from_slice::<Settings, _>(&res, self.config).map_err(|err| err.to_string()));
+
+        match entry {
+            Some(settings) => settings.map(|item| item.0),
+            None => Ok(Settings::default())
+        }
+    }
+
+    pub fn update_settings(&self, settings: &Settings) -> Result<(), String> {
+        let db = &self.db;
+        let key = Settings::db_key();
+        let serialized_settings = encode_to_vec(settings, self.config).map_err(|err| err.to_string())?;
+        db.insert(key, serialized_settings)
+            .map_err(|err| err.to_string())?;
 
         Ok(())
     }

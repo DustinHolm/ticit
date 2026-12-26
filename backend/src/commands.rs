@@ -1,10 +1,18 @@
-use tauri::State;
+use tauri::{AppHandle, Manager, State};
 use time::{Date, Duration, OffsetDateTime, UtcDateTime};
 
 use ticit::entry::{ExistingEntry, NewEntry};
 use ticit::simple_time::SimpleTime;
+use ticit::settings::Settings;
 use ticit::{completions::ordered_completions, database::Database};
 use ticit::{daily_summary::DailySummary, weekly_data::weekly_summary};
+
+#[tauri::command]
+pub fn init(app: AppHandle) -> Result<(), String> {
+    let window = app.get_webview_window("main").ok_or("cannot find main window")?;
+    window.show().map_err(|err| err.to_string())?;
+    Ok(())
+}
 
 #[tauri::command]
 pub fn new_entry(entry: NewEntry, db: State<Database>) -> Result<(), String> {
@@ -57,4 +65,14 @@ pub fn completions(db: State<Database>) -> Result<Vec<String>, String> {
     let day = UtcDateTime::now().date();
 
     Ok(ordered_completions(|d| db.read_all_for_day(&d), day, 14))
+}
+
+#[tauri::command]
+pub fn get_settings(db: State<Database>) -> Result<Settings, String> {
+    db.read_settings()
+}
+
+#[tauri::command]
+pub fn update_settings(settings: Settings, db: State<Database>) -> Result<(), String> {
+    db.update_settings(&settings)
 }

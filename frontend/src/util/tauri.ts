@@ -15,8 +15,13 @@ import type {
     TauriExistingEntry,
     TauriNewEntry,
     TauriSimpleTime,
+    Settings,
 } from "../types";
 import { check } from "@tauri-apps/plugin-updater";
+
+export const invokeInit = async () => {
+    await invoke("init");
+};
 
 export const invokeGetAllEntries = async (currentDate: Date): Promise<ExistingEntry[]> => {
     const tauriEntries: TauriExistingEntry[] = await invoke("all_entries_for_day", {
@@ -92,6 +97,14 @@ export const invokeTotalSumPerWeek = async (date: Date): Promise<number> => {
 
 export const invokeCompletions = async (): Promise<string[]> => {
     return await invoke("completions");
+};
+
+export const invokeGetSettings = async (): Promise<Settings> => {
+    return await invoke("get_settings");
+};
+
+export const invokeSetSettings = async (settings: Settings): Promise<void> => {
+    return await invoke("update_settings", { settings });
 };
 
 export const checkForUpdates = async (): Promise<boolean> => {
