@@ -62,10 +62,7 @@ fn handles_all_names_and_descriptions() {
 
         db.create(entry).unwrap();
 
-        assert_eq!(
-            db.read_all_for_day(&&date),
-            Ok(vec![expected.clone()])
-        );
+        assert_eq!(db.read_all_for_day(&&date), Ok(vec![expected.clone()]));
 
         db.delete(expected).unwrap();
     }
@@ -121,24 +118,21 @@ fn if_nothing_is_saved_returns_default_settings() {
     let (db, _) = generate_test_input();
     let result = db.read_settings().unwrap();
 
-    assert_eq!(
-        result,
-        Settings::default()
-    );
+    assert_eq!(result, Settings::default());
 }
 
 #[test]
 fn can_save_settings() {
     let (db, _) = generate_test_input();
-    let settings = Settings { default_mobile: true, smoothing: SmoothingAlgorithm::KeepAll };
+    let settings = Settings {
+        default_mobile: true,
+        smoothing: SmoothingAlgorithm::KeepAll,
+    };
 
     db.update_settings(&settings).unwrap();
     let result = db.read_settings().unwrap();
 
-    assert_eq!(
-        result,
-        settings
-    );
+    assert_eq!(result, settings);
 }
 
 fn generate_test_input() -> (Database, Date) {

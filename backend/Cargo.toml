@@ -5,8 +5,8 @@ description = "Simple timekeeping app"
 authors = ["Dustin Holm"]
 license = "MIT"
 default-run = "ticit"
-edition = "2021"
-rust-version = "1.74"
+edition = "2024"
+rust-version = "1.100"
 
 [dependencies]
 bincode = { version = "2.0.1", default-features = false, features = [

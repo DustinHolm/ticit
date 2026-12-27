@@ -3,13 +3,13 @@ use serde::{Deserialize, Serialize};
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub enum SmoothingAlgorithm {
     None,
-    KeepAll
+    KeepAll,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Settings {
     pub default_mobile: bool,
-    pub smoothing: SmoothingAlgorithm
+    pub smoothing: SmoothingAlgorithm,
 }
 
 impl Settings {
@@ -20,6 +20,9 @@ impl Settings {
 
 impl Default for Settings {
     fn default() -> Self {
-        Self { default_mobile: false, smoothing: SmoothingAlgorithm::None }
+        Self {
+            default_mobile: false,
+            smoothing: SmoothingAlgorithm::None,
+        }
     }
 }

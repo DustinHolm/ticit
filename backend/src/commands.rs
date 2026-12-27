@@ -2,14 +2,16 @@ use tauri::{AppHandle, Manager, State};
 use time::{Date, Duration, OffsetDateTime, UtcDateTime};
 
 use ticit::entry::{ExistingEntry, NewEntry};
-use ticit::simple_time::SimpleTime;
 use ticit::settings::Settings;
+use ticit::simple_time::SimpleTime;
 use ticit::{completions::ordered_completions, database::Database};
 use ticit::{daily_summary::DailySummary, weekly_data::weekly_summary};
 
 #[tauri::command]
 pub fn init(app: AppHandle) -> Result<(), String> {
-    let window = app.get_webview_window("main").ok_or("cannot find main window")?;
+    let window = app
+        .get_webview_window("main")
+        .ok_or("cannot find main window")?;
     window.show().map_err(|err| err.to_string())?;
     Ok(())
 }
@@ -44,20 +46,23 @@ pub fn all_entries_for_day(day: Date, db: State<Database>) -> Result<Vec<Existin
 #[tauri::command]
 pub fn durations_for_day(day: Date, db: State<Database>) -> Result<Vec<DailySummary>, String> {
     let mut entries = db.read_all_for_day(&day)?;
+    let settings = db.read_settings()?;
 
-    DailySummary::from_entries(&mut entries)
+    DailySummary::from_entries(&settings.smoothing, &mut entries)
 }
 
 #[tauri::command]
 pub fn simple_time_for_day(day: Date, db: State<Database>) -> Result<SimpleTime, String> {
     let mut entries = db.read_all_for_day(&day)?;
+    let settings = db.read_settings()?;
 
-    SimpleTime::from_entries(&mut entries)
+    SimpleTime::from_entries(&settings.smoothing, &mut entries)
 }
 
 #[tauri::command]
 pub fn total_work_in_week(day: Date, db: State<Database>) -> Result<Duration, String> {
-    weekly_summary(|d| db.read_all_for_day(&d), day)
+    let settings = db.read_settings()?;
+    weekly_summary(&settings.smoothing, |d| db.read_all_for_day(&d), day)
 }
 
 #[tauri::command]

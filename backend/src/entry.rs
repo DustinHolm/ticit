@@ -1,5 +1,5 @@
 use serde::{Deserialize, Serialize};
-use time::{format_description::parse_borrowed, OffsetDateTime};
+use time::{OffsetDateTime, format_description::parse_borrowed};
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub(crate) enum EntryType {

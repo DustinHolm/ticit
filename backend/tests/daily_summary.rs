@@ -3,12 +3,13 @@ use std::vec;
 use ticit::{
     daily_summary::{DailySummary, DailySummaryType},
     entry::{ExistingEntry, NewEntry},
+    settings::SmoothingAlgorithm,
 };
 use time::{Date, Duration, Month, OffsetDateTime, Time};
 
 #[test]
 fn returns_empty_on_empty_entries() {
-    let summaries = DailySummary::from_entries(&mut vec![]).unwrap();
+    let summaries = DailySummary::from_entries(&SmoothingAlgorithm::None, &mut vec![]).unwrap();
 
     assert_eq!(summaries.len(), 0);
 }
@@ -17,7 +18,8 @@ fn returns_empty_on_empty_entries() {
 fn returns_empty_on_single_entry() {
     let entry_0 = get_work_entry(0, Some("A".to_string()), None, &offset_date_time(12));
 
-    let summaries = DailySummary::from_entries(&mut vec![entry_0]).unwrap();
+    let summaries =
+        DailySummary::from_entries(&SmoothingAlgorithm::None, &mut vec![entry_0]).unwrap();
 
     assert_eq!(summaries.len(), 0);
 }
@@ -30,8 +32,11 @@ fn returns_entries_sorted_and_summed_by_name() {
     let entry_3 = get_work_entry(3, Some("A".to_string()), None, &offset_date_time(13));
     let entry_4 = get_end_of_day_entry(4, &offset_date_time(17));
 
-    let summaries =
-        DailySummary::from_entries(&mut vec![entry_0, entry_1, entry_2, entry_3, entry_4]).unwrap();
+    let summaries = DailySummary::from_entries(
+        &SmoothingAlgorithm::None,
+        &mut vec![entry_0, entry_1, entry_2, entry_3, entry_4],
+    )
+    .unwrap();
 
     assert_eq!(summaries.len(), 3);
     assert_eq!(summaries[0].name, None);
@@ -68,8 +73,11 @@ fn combines_descriptions() {
     );
     let entry_4 = get_end_of_day_entry(4, &offset_date_time(17));
 
-    let summaries =
-        DailySummary::from_entries(&mut vec![entry_0, entry_1, entry_2, entry_3, entry_4]).unwrap();
+    let summaries = DailySummary::from_entries(
+        &SmoothingAlgorithm::None,
+        &mut vec![entry_0, entry_1, entry_2, entry_3, entry_4],
+    )
+    .unwrap();
 
     assert_eq!(summaries[1].name, Some("A".to_string()));
     assert_eq!(summaries[1].description, Some("A; A".to_string()));

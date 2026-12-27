@@ -4,12 +4,12 @@
 )]
 
 use database::Database;
-use tauri::{generate_context, generate_handler, Builder};
+use tauri::{Builder, generate_context, generate_handler};
 use ticit::database;
 
 use crate::commands::{
-    all_entries_for_day, completions, delete_entry, durations_for_day, edit_entry, new_entry,
-    simple_time_for_day, take_break, total_work_in_week, get_settings, update_settings, init
+    all_entries_for_day, completions, delete_entry, durations_for_day, edit_entry, get_settings,
+    init, new_entry, simple_time_for_day, take_break, total_work_in_week, update_settings,
 };
 
 pub mod commands;

@@ -4,8 +4,8 @@ use bincode::{
     config,
     serde::{decode_from_slice, encode_to_vec},
 };
-use sled::{open, Db};
-use time::{format_description::parse_borrowed, Date};
+use sled::{Db, open};
+use time::{Date, format_description::parse_borrowed};
 
 use crate::entry::{Entry, ExistingEntry, NewEntry};
 use crate::settings::Settings;
@@ -87,19 +87,21 @@ impl Database {
     pub fn read_settings(&self) -> Result<Settings, String> {
         let db = &self.db;
         let key = Settings::db_key();
-        let entry = db.get(key).map_err(|err| err.to_string())?.map(|res|
-            decode_from_slice::<Settings, _>(&res, self.config).map_err(|err| err.to_string()));
+        let entry = db.get(key).map_err(|err| err.to_string())?.map(|res| {
+            decode_from_slice::<Settings, _>(&res, self.config).map_err(|err| err.to_string())
+        });
 
         match entry {
             Some(settings) => settings.map(|item| item.0),
-            None => Ok(Settings::default())
+            None => Ok(Settings::default()),
         }
     }
 
     pub fn update_settings(&self, settings: &Settings) -> Result<(), String> {
         let db = &self.db;
         let key = Settings::db_key();
-        let serialized_settings = encode_to_vec(settings, self.config).map_err(|err| err.to_string())?;
+        let serialized_settings =
+            encode_to_vec(settings, self.config).map_err(|err| err.to_string())?;
         db.insert(key, serialized_settings)
             .map_err(|err| err.to_string())?;
 

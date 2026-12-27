@@ -1,10 +1,12 @@
 use time::Weekday::*;
 use time::{Date, Duration};
 
+use crate::settings::SmoothingAlgorithm;
 use crate::{entry::ExistingEntry, utils::total_work};
 
 /// Sums based on a week starting on monday
 pub fn weekly_summary(
+    smoothing: &SmoothingAlgorithm,
     read_all_for_day: impl Fn(Date) -> Result<Vec<ExistingEntry>, String>,
     day: Date,
 ) -> Result<Duration, String> {
@@ -19,14 +21,14 @@ pub fn weekly_summary(
     while day.weekday() != Sunday {
         let mut entries = read_all_for_day(day)?;
 
-        total_work_in_week += total_work(&mut entries);
+        total_work_in_week += total_work(smoothing, &mut entries);
 
         day = day.next_day().ok_or("added to MAX day")?;
     }
 
     if day.weekday() == Sunday {
         let mut entries = read_all_for_day(day)?;
-        total_work_in_week += total_work(&mut entries);
+        total_work_in_week += total_work(smoothing, &mut entries);
     }
 
     Ok(total_work_in_week)
@@ -35,8 +37,8 @@ pub fn weekly_summary(
 #[cfg(test)]
 mod test {
     use time::{
-        macros::{date, offset, time},
         Month::December,
+        macros::{date, offset, time},
     };
 
     use super::*;
@@ -63,7 +65,7 @@ mod test {
 
     #[test]
     fn sums_all_days() {
-        let result = weekly_summary(for_day, date!(2000 - 12 - 11));
+        let result = weekly_summary(&SmoothingAlgorithm::None, for_day, date!(2000 - 12 - 11));
 
         assert_eq!(result, Ok(Duration::hours(7)))
     }
@@ -72,6 +74,7 @@ mod test {
     fn sums_all_days_regardless_of_start() {
         for day in 1..=31u8 {
             let result = weekly_summary(
+                &SmoothingAlgorithm::None,
                 for_day,
                 Date::from_calendar_date(2000, December, day).unwrap(),
             );

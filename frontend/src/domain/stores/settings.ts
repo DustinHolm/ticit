@@ -1,5 +1,6 @@
 import { get, writable } from "svelte/store";
 import { invokeGetSettings, invokeSetSettings } from "../../util/tauri";
+import { entries } from "./entries";
 import type { Settings } from "../../types";
 
 const createSettings = () => {
@@ -16,7 +17,10 @@ const createSettings = () => {
         settings[key] = value;
         state.set(settings);
         invokeSetSettings(settings)
-            .then(() => console.log(settings))
+            .then(() => {
+                console.log("updated settings", settings);
+                entries.loadAll();
+            })
             .catch((e) => console.error(e));
     };
 
