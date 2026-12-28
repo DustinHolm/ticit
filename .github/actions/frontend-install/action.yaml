@@ -8,5 +8,4 @@ runs:
       with:
         runtime: node@26
         cache: true
-        package_json_file: frontend/package.json
-        run_install: true
+        working-directory: frontend
