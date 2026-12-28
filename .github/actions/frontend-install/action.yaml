@@ -8,8 +8,5 @@ runs:
       with:
         runtime: node@26
         cache: true
-
-    - name: install frontend dependencies
-      run: pnpm ci
-      working-directory: frontend
-      shell: bash
+        package_json_file: frontend/package.json
+        run_install: true
