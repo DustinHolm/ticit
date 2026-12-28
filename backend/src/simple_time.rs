@@ -1,6 +1,7 @@
 use serde::Serialize;
 use time::{Duration, OffsetDateTime};
 
+use crate::settings::SmoothingAlgorithm;
 use crate::{
     entry::{EntryType, ExistingEntry},
     utils::total_work,
@@ -16,7 +17,10 @@ pub struct SimpleTime {
 }
 
 impl SimpleTime {
-    pub fn from_entries(entries: &mut [ExistingEntry]) -> Result<Self, String> {
+    pub fn from_entries(
+        smoothing: &SmoothingAlgorithm,
+        entries: &mut [ExistingEntry],
+    ) -> Result<Self, String> {
         entries.sort_unstable_by_key(|x| x.time);
 
         let start_of_work: Option<OffsetDateTime> = entries
@@ -24,7 +28,7 @@ impl SimpleTime {
             .find(|e| e.entry_type == EntryType::Work)
             .map(|e| e.time);
 
-        let total_work_duration: Duration = total_work(entries);
+        let total_work_duration: Duration = total_work(smoothing, entries);
 
         let break_duration = match total_work_duration {
             x if x >= Duration::hours(9).saturating_add(Duration::minutes(16)) => {
@@ -57,8 +61,8 @@ impl SimpleTime {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use time::macros::datetime;
     use time::Time;
+    use time::macros::datetime;
 
     // Helper function to create an ExistingEntry for testing
     fn create_entry(id: u64, hour: u8, minute: u8, entry_type: EntryType) -> ExistingEntry {
@@ -72,15 +76,23 @@ mod tests {
         }
     }
 
+    fn simple_time(mut entries: Vec<ExistingEntry>) -> SimpleTime {
+        SimpleTime::from_entries(&SmoothingAlgorithm::None, &mut entries).unwrap()
+    }
+
+    fn simple_time_keep_all_smoothing(mut entries: Vec<ExistingEntry>) -> SimpleTime {
+        SimpleTime::from_entries(&SmoothingAlgorithm::KeepAll, &mut entries).unwrap()
+    }
+
     #[test]
-    fn test_work_only() {
-        let mut entries = vec![
+    fn test_work_only_no_smoothing() {
+        let entries = vec![
             create_entry(1, 9, 0, EntryType::Work),
             create_entry(2, 10, 0, EntryType::Work),
             create_entry(3, 11, 0, EntryType::Work),
         ];
 
-        let simple_time = SimpleTime::from_entries(&mut entries).unwrap();
+        let simple_time = simple_time(entries);
 
         assert_eq!(simple_time.total_work_duration, Duration::hours(2));
         assert_eq!(
@@ -96,13 +108,36 @@ mod tests {
     }
 
     #[test]
-    fn test_no_break_at_615() {
-        let mut entries = vec![
+    fn test_work_only_keep_all_smoothing() {
+        let entries = vec![
+            create_entry(1, 9, 0, EntryType::Work),
+            create_entry(2, 10, 0, EntryType::Work),
+            create_entry(3, 11, 0, EntryType::Work),
+        ];
+
+        let simple_time = simple_time_keep_all_smoothing(entries);
+
+        assert_eq!(simple_time.total_work_duration, Duration::hours(2));
+        assert_eq!(
+            simple_time.start_of_work,
+            Some(datetime!(2025-09-16 09:00:00 +00:00))
+        );
+        assert_eq!(simple_time.start_of_break, None);
+        assert_eq!(simple_time.end_of_break, None);
+        assert_eq!(
+            simple_time.end_of_day,
+            Some(datetime!(2025-09-16 11:00:00 +00:00))
+        );
+    }
+
+    #[test]
+    fn test_no_break_at_615_no_smoothing() {
+        let entries = vec![
             create_entry(1, 10, 0, EntryType::Work),
             create_entry(2, 16, 15, EntryType::EndOfDay),
         ];
 
-        let simple_time = SimpleTime::from_entries(&mut entries).unwrap();
+        let simple_time = simple_time(entries);
 
         assert_eq!(
             simple_time.total_work_duration,
@@ -121,13 +156,38 @@ mod tests {
     }
 
     #[test]
-    fn test_break_at_616() {
-        let mut entries = vec![
+    fn test_no_break_at_615_keep_all_smoothing() {
+        let entries = vec![
+            create_entry(1, 10, 0, EntryType::Work),
+            create_entry(2, 16, 15, EntryType::EndOfDay),
+        ];
+
+        let simple_time = simple_time_keep_all_smoothing(entries);
+
+        assert_eq!(
+            simple_time.total_work_duration,
+            Duration::hours(6).saturating_add(Duration::minutes(15))
+        );
+        assert_eq!(
+            simple_time.start_of_work,
+            Some(datetime!(2025-09-16 10:00:00 +00:00))
+        );
+        assert_eq!(simple_time.start_of_break, None);
+        assert_eq!(simple_time.end_of_break, None);
+        assert_eq!(
+            simple_time.end_of_day,
+            Some(datetime!(2025-09-16 16:15:00 +00:00))
+        );
+    }
+
+    #[test]
+    fn test_break_at_616_no_smoothing() {
+        let entries = vec![
             create_entry(1, 10, 0, EntryType::Work),
             create_entry(2, 16, 16, EntryType::EndOfDay),
         ];
 
-        let simple_time = SimpleTime::from_entries(&mut entries).unwrap();
+        let simple_time = simple_time(entries);
 
         assert_eq!(
             simple_time.total_work_duration,
@@ -152,13 +212,36 @@ mod tests {
     }
 
     #[test]
-    fn test_more_break_at_916() {
-        let mut entries = vec![
+    fn test_break_at_616_keep_all_smoothing() {
+        let entries = vec![
+            create_entry(1, 10, 0, EntryType::Work),
+            create_entry(2, 16, 16, EntryType::EndOfDay),
+        ];
+
+        let simple_time = simple_time_keep_all_smoothing(entries);
+
+        assert_eq!(
+            simple_time.total_work_duration,
+            Duration::hours(6).saturating_add(Duration::minutes(15))
+        );
+        assert_eq!(
+            simple_time.start_of_work,
+            Some(datetime!(2025-09-16 10:00:00 +00:00))
+        );
+        assert_eq!(
+            simple_time.end_of_day,
+            Some(datetime!(2025-09-16 16:15:00 +00:00))
+        );
+    }
+
+    #[test]
+    fn test_more_break_at_916_no_smoothing() {
+        let entries = vec![
             create_entry(1, 10, 0, EntryType::Work),
             create_entry(2, 19, 16, EntryType::EndOfDay),
         ];
 
-        let simple_time = SimpleTime::from_entries(&mut entries).unwrap();
+        let simple_time = simple_time(entries);
 
         assert_eq!(
             simple_time.total_work_duration,
@@ -183,8 +266,39 @@ mod tests {
     }
 
     #[test]
-    fn test_multiple_breaks() {
-        let mut entries = vec![
+    fn test_more_break_at_916_keep_all_smoothing() {
+        let entries = vec![
+            create_entry(1, 10, 0, EntryType::Work),
+            create_entry(2, 19, 16, EntryType::EndOfDay),
+        ];
+
+        let simple_time = simple_time_keep_all_smoothing(entries);
+
+        assert_eq!(
+            simple_time.total_work_duration,
+            Duration::hours(9).saturating_add(Duration::minutes(15))
+        );
+        assert_eq!(
+            simple_time.start_of_work,
+            Some(datetime!(2025-09-16 10:00:00 +00:00))
+        );
+        assert_eq!(
+            simple_time.start_of_break,
+            Some(datetime!(2025-09-16 14:37:30 +00:00))
+        );
+        assert_eq!(
+            simple_time.end_of_break,
+            Some(datetime!(2025-09-16 15:07:30 +00:00))
+        );
+        assert_eq!(
+            simple_time.end_of_day,
+            Some(datetime!(2025-09-16 19:45:00 +00:00))
+        );
+    }
+
+    #[test]
+    fn test_multiple_breaks_no_smoothing() {
+        let entries = vec![
             create_entry(1, 9, 0, EntryType::Work),
             create_entry(2, 11, 0, EntryType::Break),
             create_entry(3, 12, 0, EntryType::Work),
@@ -193,7 +307,7 @@ mod tests {
             create_entry(6, 18, 0, EntryType::EndOfDay),
         ];
 
-        let simple_time = SimpleTime::from_entries(&mut entries).unwrap();
+        let simple_time = simple_time(entries);
 
         assert_eq!(simple_time.total_work_duration, Duration::hours(7));
         assert_eq!(
@@ -215,15 +329,15 @@ mod tests {
     }
 
     #[test]
-    fn test_end_of_day_explicit() {
-        let mut entries = vec![
+    fn test_end_of_day_explicit_no_smoothing() {
+        let entries = vec![
             create_entry(1, 9, 0, EntryType::Work),
             create_entry(2, 10, 0, EntryType::Work),
             create_entry(3, 12, 0, EntryType::Break),
             create_entry(4, 13, 0, EntryType::EndOfDay),
         ];
 
-        let simple_time = SimpleTime::from_entries(&mut entries).unwrap();
+        let simple_time = simple_time(entries);
 
         assert_eq!(simple_time.total_work_duration, Duration::hours(3));
         assert_eq!(
@@ -239,15 +353,15 @@ mod tests {
     }
 
     #[test]
-    fn test_end_with_break() {
-        let mut entries = vec![
+    fn test_end_with_break_no_smoothing() {
+        let entries = vec![
             create_entry(1, 9, 0, EntryType::Work),
             create_entry(2, 10, 0, EntryType::Work),
             create_entry(3, 12, 0, EntryType::Break),
             create_entry(4, 12, 30, EntryType::Break),
         ];
 
-        let simple_time = SimpleTime::from_entries(&mut entries).unwrap();
+        let simple_time = simple_time(entries);
 
         assert_eq!(simple_time.total_work_duration, Duration::hours(3));
         assert_eq!(
@@ -263,11 +377,9 @@ mod tests {
     }
 
     #[test]
-    fn test_no_entries() {
-        let mut entries = vec![];
-        let result = SimpleTime::from_entries(&mut entries);
-        assert!(result.is_ok()); // Should return a default SimpleTime with None for times
-        let simple_time = result.unwrap();
+    fn test_no_entries_no_smoothing() {
+        let entries = vec![];
+        let simple_time = simple_time(entries);
         assert_eq!(simple_time.total_work_duration, Duration::ZERO);
         assert_eq!(simple_time.start_of_work, None);
         assert_eq!(simple_time.start_of_break, None);
@@ -276,13 +388,13 @@ mod tests {
     }
 
     #[test]
-    fn test_only_break_entries() {
-        let mut entries = vec![
+    fn test_only_break_entries_no_smoothing() {
+        let entries = vec![
             create_entry(1, 12, 0, EntryType::Break),
             create_entry(2, 13, 0, EntryType::Break),
         ];
 
-        let simple_time = SimpleTime::from_entries(&mut entries).unwrap();
+        let simple_time = simple_time(entries);
 
         assert_eq!(simple_time.total_work_duration, Duration::ZERO);
         assert_eq!(simple_time.start_of_work, None);

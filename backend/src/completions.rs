@@ -1,7 +1,7 @@
 use std::{cmp::Reverse, collections::HashMap};
 
-use time::ext::NumericalDuration;
 use time::Date;
+use time::ext::NumericalDuration;
 
 use crate::entry::ExistingEntry;
 

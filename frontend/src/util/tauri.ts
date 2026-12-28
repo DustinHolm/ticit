@@ -15,8 +15,13 @@ import type {
     TauriExistingEntry,
     TauriNewEntry,
     TauriSimpleTime,
+    Settings,
 } from "../types";
 import { check } from "@tauri-apps/plugin-updater";
+
+export const invokeInit = async () => {
+    await invoke("init");
+};
 
 export const invokeGetAllEntries = async (currentDate: Date): Promise<ExistingEntry[]> => {
     const tauriEntries: TauriExistingEntry[] = await invoke("all_entries_for_day", {
@@ -37,9 +42,6 @@ export const invokeDeleteExistingEntry = (entry: ExistingEntry, date: Date): Pro
 
 export const invokePutBreak = (date: Date, time: Date): Promise<void> =>
     invoke("take_break", { time: dateTimeAsString(dateWithTime(date, time)) });
-
-export const invokePutEndOfDay = (date: Date, time: Date): Promise<void> =>
-    invoke("end_day", { time: dateTimeAsString(dateWithTime(date, time)) });
 
 const formatExistingEntry = (entry: ExistingEntry, date: Date): TauriExistingEntry => {
     return {
@@ -95,6 +97,22 @@ export const invokeTotalSumPerWeek = async (date: Date): Promise<number> => {
 
 export const invokeCompletions = async (): Promise<string[]> => {
     return await invoke("completions");
+};
+
+export const invokeGetSettings = async (): Promise<Settings> => {
+    return await invoke("get_settings");
+};
+
+export const invokeSetSettings = async (settings: Settings): Promise<void> => {
+    return await invoke("update_settings", { settings });
+};
+
+export const invokeGetDayMark = async (day: Date): Promise<boolean | undefined> => {
+    return await invoke("get_day_mark", { day: dateAsIsoString(day) });
+};
+
+export const invokeSetDayMark = async (day: Date, value: boolean): Promise<void> => {
+    return await invoke("mark_day", { state: value, day: dateAsIsoString(day) });
 };
 
 export const checkForUpdates = async (): Promise<boolean> => {

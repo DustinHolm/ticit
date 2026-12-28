@@ -1,16 +1,17 @@
 <script lang="ts">
-    import DailyData from "./daily_data/DailyData.svelte";
-    import DailyOverviewPage from "./pages/DailyOverviewPage.svelte";
-    import Page from "../components/Page.svelte";
-    import EntryPage from "./pages/EntryPage.svelte";
-    import PageSelector from "./pages/PageSelector.svelte";
-    import SimpleTimePage from "./pages/SimpleTimePage.svelte";
+    import DailyData from "../daily_data/DailyData.svelte";
+    import DailyOverviewPage from "../pages/DailyOverviewPage.svelte";
+    import Page from "../../components/Page.svelte";
+    import EntryPage from "../pages/EntryPage.svelte";
+    import PageSelector from "./PageSelector.svelte";
+    import SimpleTimePage from "../pages/SimpleTimePage.svelte";
 
     interface Props {
         updateAvailable: boolean;
+        openSettings: () => void
     }
 
-    let { updateAvailable }: Props = $props();
+    let { updateAvailable, openSettings }: Props = $props();
 
     let currentPage = $state(0);
     let width = $state(0);
@@ -44,7 +45,7 @@
 <svelte:window bind:innerWidth={width} />
 
 <div class={"outer"}>
-    <PageSelector {updateAvailable} {onNext} {nextPossible} {onPrevious} {previousPossible} />
+    <PageSelector {updateAvailable} {onNext} {nextPossible} {onPrevious} {previousPossible} {openSettings} />
 
     <div class={"inner"}>
         {#if shownPages.includes(0)}

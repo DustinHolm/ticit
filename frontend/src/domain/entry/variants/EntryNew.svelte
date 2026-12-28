@@ -19,7 +19,6 @@
     let newDescription: string | null = $state(null);
 
     const onBreak = () => entries.takeBreak($now);
-    const onEnd = () => entries.endDay($now);
     const onConfirm = async () => {
         await entries.create({
             name: newName,
@@ -47,14 +46,6 @@
     {/snippet}
 
     {#snippet buttons()}
-        <IconButton
-            onClick={onEnd}
-            disabled={!$possibleEntryTypes.includes("EndOfDay")}
-            label="End day"
-        >
-            <Fireworks />
-        </IconButton>
-
         <IconButton
             onClick={onBreak}
             disabled={!$possibleEntryTypes.includes("Break")}

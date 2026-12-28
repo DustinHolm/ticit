@@ -1,7 +1,7 @@
 {
   "build": {
-    "beforeBuildCommand": "cd ../frontend && npm run build",
-    "beforeDevCommand": "cd ../frontend && npm run start",
+    "beforeBuildCommand": "cd ../frontend && pnpm run build",
+    "beforeDevCommand": "cd ../frontend && pnpm run start",
     "frontendDist": "../frontend/target",
     "devUrl": "http://localhost:3000"
   },
@@ -40,7 +40,8 @@
         "height": 600,
         "width": 600,
         "dragDropEnabled": false,
-        "useHttpsScheme": true
+        "useHttpsScheme": true,
+        "visible": false
       }
     ]
   }

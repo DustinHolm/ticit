@@ -4,16 +4,16 @@
     import Table from "../../components/Table.svelte";
 
     const headers = [
-        { name: "Name", width: "40%" },
-        { name: "Description", width: "40%" },
-        { name: "Time spent", width: "20%" },
+        { name: "Name", width: "35%" },
+        { name: "Description", width: "35%" },
+        { name: "Time spent", width: "30%" },
     ];
 
     let rows = $derived.by(async () =>
         (await $workEntriesSummaries).map((entry) => [
             entry.name ? entry.name : "-",
             entry.description ? entry.description : "-",
-            secondsAsDurationString(entry.duration),
+            secondsAsDurationString(entry.duration, true),
         ]),
     );
 </script>

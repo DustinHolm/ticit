@@ -183,19 +183,6 @@ describe("EntryPage tests", () => {
             await when.entry("new").takeBreak();
             then.takeBreak.isCalled();
         });
-
-        test("User cannot end the day without entries", async () => {
-            await when.rendered();
-            await when.entry("new").endDay();
-            then.endDay.isNotCalled();
-        });
-
-        test("User can end the day with entries", async () => {
-            given.existingEntries([TestUtils.generateEntry()]);
-            await when.rendered();
-            await when.entry("new").endDay();
-            then.endDay.isCalled();
-        });
     });
 });
 
@@ -301,13 +288,6 @@ const when = {
                 });
                 await userEvent.click(button);
             },
-
-            endDay: async () => {
-                const button = within(selectedEntry).getByRole("button", {
-                    name: "End day",
-                });
-                await userEvent.click(button);
-            },
         };
     },
 };
@@ -391,15 +371,6 @@ const then = {
         },
         isNotCalled: () => {
             expect(invoke).not.toBeCalledWith("take_break", expect.anything());
-        },
-    },
-
-    endDay: {
-        isCalled: () => {
-            expect(invoke).toBeCalledWith("end_day", expect.anything());
-        },
-        isNotCalled: () => {
-            expect(invoke).not.toBeCalledWith("end_day", expect.anything());
         },
     },
 };

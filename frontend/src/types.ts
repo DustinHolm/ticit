@@ -57,3 +57,8 @@ export type SimpleTime = {
     endOfBreak: Date | undefined;
     endOfDay: Date | undefined;
 };
+
+export type Settings = {
+    default_mobile: boolean;
+    smoothing: "None" | "KeepAll";
+};

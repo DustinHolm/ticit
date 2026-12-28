@@ -1,8 +1,9 @@
 use time::{Duration, OffsetDateTime};
 
 use crate::entry::{EntryType, ExistingEntry};
+use crate::settings::SmoothingAlgorithm;
 
-pub fn total_work(entries: &mut [ExistingEntry]) -> Duration {
+pub fn total_work(smoothing: &SmoothingAlgorithm, entries: &mut [ExistingEntry]) -> Duration {
     entries.sort_unstable_by_key(|x| x.time);
 
     let mut total_work_duration: Duration = Duration::ZERO;
@@ -19,6 +20,24 @@ pub fn total_work(entries: &mut [ExistingEntry]) -> Duration {
         }
     }
 
-    // round to full minutes
-    Duration::minutes(total_work_duration.whole_minutes())
+    smooth_duration(smoothing, &total_work_duration)
+}
+
+/// rounds to full minutes + applies smoothing algorithm
+pub fn smooth_duration(smoothing: &SmoothingAlgorithm, duration: &Duration) -> Duration {
+    let minutes = duration.whole_minutes();
+    let rounded = match smoothing {
+        SmoothingAlgorithm::None => minutes,
+        _ => {
+            let quarters = minutes / 15;
+            let remaining = minutes % 15;
+            if remaining < 8 {
+                quarters * 15
+            } else {
+                quarters * 15 + 15
+            }
+        }
+    };
+
+    Duration::minutes(rounded)
 }

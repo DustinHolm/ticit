@@ -9,19 +9,19 @@
 {#await Promise.all([$totalTime, breakDuration, $weeklyTotalTime])}
     <Flex padding="8px">
         <div>
-            <span>Time worked: {secondsAsDurationString(0)}</span>
-            <span>Break time: {secondsAsDurationString(0)}</span>
+            <span>Time worked: {secondsAsDurationString(0, false)}</span>
+            <span>Break time: {secondsAsDurationString(0, false)}</span>
         </div>
 
-        <span>Total time Week: {secondsAsDurationString(0)}</span>
+        <span>Total time Week: {secondsAsDurationString(0, false)}</span>
     </Flex>
 {:then resolved}
     <Flex padding="8px">
         <span>
-            Work: {secondsAsDurationString(resolved[0])}
-            (Break: {secondsAsDurationString(resolved[1])})
+            Work: {secondsAsDurationString(resolved[0], false)}
+            (Break: {secondsAsDurationString(resolved[1], false)})
         </span>
 
-        <span>Total work this week: {secondsAsDurationString(resolved[2])}</span>
+        <span>Total work this week: {secondsAsDurationString(resolved[2], false)}</span>
     </Flex>
 {/await}

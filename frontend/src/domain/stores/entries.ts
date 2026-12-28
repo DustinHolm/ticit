@@ -14,7 +14,6 @@ import {
     invokeGetAllEntries,
     invokePostExistingEntry,
     invokePutBreak,
-    invokePutEndOfDay,
     invokePutNewEntry,
 } from "../../util/tauri";
 
@@ -69,12 +68,7 @@ const createEntries = () => {
         await loadAll();
     };
 
-    const endDay = async (time: Date) => {
-        await invokePutEndOfDay(currentDate, time);
-        await loadAll();
-    };
-
-    return { loadAll, subscribe, create, edit, remove, takeBreak, endDay };
+    return { loadAll, subscribe, create, edit, remove, takeBreak };
 };
 
 export const entries = createEntries();
