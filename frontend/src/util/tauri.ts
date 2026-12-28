@@ -107,6 +107,14 @@ export const invokeSetSettings = async (settings: Settings): Promise<void> => {
     return await invoke("update_settings", { settings });
 };
 
+export const invokeGetDayMark = async (day: Date): Promise<boolean | undefined> => {
+    return await invoke("get_day_mark", { day: dateAsIsoString(day) });
+};
+
+export const invokeSetDayMark = async (day: Date, value: boolean): Promise<void> => {
+    return await invoke("mark_day", { state: value, day: dateAsIsoString(day) });
+};
+
 export const checkForUpdates = async (): Promise<boolean> => {
     const result = await check();
 

@@ -81,3 +81,13 @@ pub fn get_settings(db: State<Database>) -> Result<Settings, String> {
 pub fn update_settings(settings: Settings, db: State<Database>) -> Result<(), String> {
     db.update_settings(&settings)
 }
+
+#[tauri::command]
+pub fn mark_day(state: bool, day: Date, db: State<Database>) -> Result<(), String> {
+    db.update_day(&day, state)
+}
+
+#[tauri::command]
+pub fn get_day_mark(day: Date, db: State<Database>) -> Result<Option<bool>, String> {
+    db.read_day(&day)
+}

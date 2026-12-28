@@ -7,6 +7,7 @@
         size?: "small" | "medium" | "large";
         label?: string | null;
         color?: string;
+        background?: string;
         children?: import("svelte").Snippet;
     }
 
@@ -16,6 +17,7 @@
         size = "medium",
         label = null,
         color = "black",
+        background = undefined,
         children,
     }: Props = $props();
 
@@ -26,7 +28,7 @@
     };
 </script>
 
-<button onclick={onClick} {disabled} class={size} title={label}>
+<button onclick={onClick} {disabled} class={size} title={label} style={`background-color:${background}`}>
     <svg class={{disabled}} viewBox={"0 0 64 64"} height={sizes[size]} width={sizes[size]} fill={color}>
         {@render children?.()}
     </svg>

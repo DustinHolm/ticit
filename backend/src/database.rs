@@ -5,27 +5,30 @@ use bincode::{
     serde::{decode_from_slice, encode_to_vec},
 };
 use sled::{Db, open};
-use time::{Date, format_description::parse_borrowed};
+use time::{Date, format_description::FormatDescriptionV3, format_description::parse_borrowed};
 
 use crate::entry::{Entry, ExistingEntry, NewEntry};
 use crate::settings::Settings;
 
-pub struct Database {
+pub struct Database<'a> {
     config: config::Configuration<config::LittleEndian, config::Fixint, config::NoLimit>,
     db: Db,
+    date_formatter: FormatDescriptionV3<'a>,
 }
 
-impl Database {
+impl<'a> Database<'_> {
     pub fn new(path: &str) -> Result<Self, String> {
         Ok(Self {
             config: config::legacy(),
             db: open(path).map_err(|err| err.to_string())?,
+            date_formatter: parse_borrowed::<3>("[year]-[month]-[day]")
+                .map_err(|err| err.to_string())?,
         })
     }
 
     pub fn create(&self, entry: NewEntry) -> Result<(), String> {
         let db = &self.db;
-        let date = entry.iso_date()?;
+        let date = entry.iso_date(&self.date_formatter)?;
         let generated_key = db.generate_id().map_err(|err| err.to_string())?;
         let key = format!("{date}:{generated_key}");
         let serialized_entry = encode_to_vec(
@@ -41,8 +44,9 @@ impl Database {
 
     pub fn read_all_for_day(&self, day: &Date) -> Result<Vec<ExistingEntry>, String> {
         let db = &self.db;
-        let format = parse_borrowed::<3>("[year]-[month]-[day]").map_err(|err| err.to_string())?;
-        let prefix = day.format(&format).map_err(|err| err.to_string())?;
+        let prefix = day
+            .format(&self.date_formatter)
+            .map_err(|err| err.to_string())?;
 
         let mut result = db
             .scan_prefix(prefix)
@@ -68,7 +72,7 @@ impl Database {
 
     pub fn update(&self, entry: ExistingEntry) -> Result<(), String> {
         let db = &self.db;
-        let key = entry.get_db_key()?;
+        let key = entry.get_db_key(&self.date_formatter)?;
         let serialized_entry = encode_to_vec(&entry, self.config).map_err(|err| err.to_string())?;
         db.insert(key, serialized_entry)
             .map_err(|err| err.to_string())?;
@@ -78,7 +82,7 @@ impl Database {
 
     pub fn delete(&self, entry: ExistingEntry) -> Result<(), String> {
         let db = &self.db;
-        let key = entry.get_db_key()?;
+        let key = entry.get_db_key(&self.date_formatter)?;
         db.remove(key).map_err(|err| err.to_string())?;
 
         Ok(())
@@ -106,5 +110,35 @@ impl Database {
             .map_err(|err| err.to_string())?;
 
         Ok(())
+    }
+
+    pub fn update_day(&self, day: &Date, value: bool) -> Result<(), String> {
+        let db = &self.db;
+        let formatted_day = day
+            .format(&self.date_formatter)
+            .map_err(|err| err.to_string())?;
+        let key = format!("mark:{}", formatted_day);
+        let serialized = encode_to_vec(value, self.config).map_err(|err| err.to_string())?;
+        db.insert(key, serialized).map_err(|err| err.to_string())?;
+
+        Ok(())
+    }
+
+    pub fn read_day(&self, day: &Date) -> Result<Option<bool>, String> {
+        let db = &self.db;
+        let formatted_day = day
+            .format(&self.date_formatter)
+            .map_err(|err| err.to_string())?;
+        let key = format!("mark:{}", formatted_day);
+        let entry = db.get(key).map_err(|err| err.to_string())?.map(|res| {
+            decode_from_slice::<bool, _>(&res, self.config)
+                .map(|item| item.0)
+                .map_err(|err| err.to_string())
+        });
+
+        match entry {
+            None => Ok(None),
+            Some(result) => result.map(|v| Some(v)),
+        }
     }
 }

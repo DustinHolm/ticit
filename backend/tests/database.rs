@@ -135,7 +135,7 @@ fn can_save_settings() {
     assert_eq!(result, settings);
 }
 
-fn generate_test_input() -> (Database, Date) {
+fn generate_test_input() -> (Database<'static>, Date) {
     let dir = tempdir().unwrap();
     let path = dir.path().to_str().unwrap().to_string();
     let db = Database::new(&path).unwrap();

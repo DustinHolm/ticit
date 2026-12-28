@@ -93,11 +93,15 @@ fn returns_entries_sorted_and_summed_by_name_keep_all_smoothing() {
     assert_eq!(summaries[2].duration, Duration::hours(1));
 }
 
-
 #[test]
 fn keep_all_smoothing_rounds_short_entries_up_and_subtracts_from_long_entries() {
     let entry_0 = get_work_entry(0, Some("Short".to_string()), None, &offset_date_time(9));
-    let entry_1 = get_work_entry(1, Some("Long".to_string()), None, &offset_date_time(9).replace_minute(1).unwrap());
+    let entry_1 = get_work_entry(
+        1,
+        Some("Long".to_string()),
+        None,
+        &offset_date_time(9).replace_minute(1).unwrap(),
+    );
     let entry_2 = get_end_of_day_entry(2, &offset_date_time(13));
 
     let summaries = DailySummary::from_entries(

@@ -1,5 +1,5 @@
 use serde::{Deserialize, Serialize};
-use time::{OffsetDateTime, format_description::parse_borrowed};
+use time::{OffsetDateTime, format_description::FormatDescriptionV3};
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub(crate) enum EntryType {
@@ -69,34 +69,33 @@ impl ExistingEntry {
         }
     }
 
-    pub(crate) fn get_db_key(&self) -> Result<String, String> {
-        let date = self.iso_date()?;
+    pub(crate) fn get_db_key(
+        &self,
+        date_formatter: &FormatDescriptionV3,
+    ) -> Result<String, String> {
+        let date = self.iso_date(date_formatter)?;
         Ok(format!("{}:{}", date, self.id))
     }
 }
 
 pub(crate) trait Entry {
-    fn iso_date(&self) -> Result<String, String>;
+    fn iso_date(&self, date_formatter: &FormatDescriptionV3) -> Result<String, String>;
 }
 
 impl Entry for NewEntry {
-    fn iso_date(&self) -> Result<String, String> {
-        let format = parse_borrowed::<3>("[year]-[month]-[day]").map_err(|err| err.to_string())?;
-
+    fn iso_date(&self, date_formatter: &FormatDescriptionV3) -> Result<String, String> {
         self.time
             .date()
-            .format(&format)
+            .format(date_formatter)
             .map_err(|err| err.to_string())
     }
 }
 
 impl Entry for ExistingEntry {
-    fn iso_date(&self) -> Result<String, String> {
-        let format = parse_borrowed::<3>("[year]-[month]-[day]").map_err(|err| err.to_string())?;
-
+    fn iso_date(&self, date_formatter: &FormatDescriptionV3) -> Result<String, String> {
         self.time
             .date()
-            .format(&format)
+            .format(date_formatter)
             .map_err(|err| err.to_string())
     }
 }
